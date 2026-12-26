@@ -6,7 +6,7 @@
   "assets": { "directory": "./public" },
   "d1_databases": [
     // `npm run setup` fills in the id. It is not a secret, so it can be committed.
-    { "binding": "DB", "database_name": "medstore", "database_id": "REPLACE_WITH_YOUR_D1_ID", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "medstore", "database_id": "3fb58372-91da-4c8f-9323-4772fca04724", "migrations_dir": "migrations" }
   ],
   // ADMIN_PASSWORD and SESSION_SECRET are secrets. `npm run setup` asks for them.
   "vars": { "SITE_NAME": "Medical store pages" }

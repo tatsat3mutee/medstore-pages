@@ -45,7 +45,9 @@ It opens Cloudflare in your browser to sign in, makes the database, puts the sit
 
 To add two made-up shops to the demo: `npm run seed -- https://your-site.workers.dev`
 
-After changing the code: `npm run deploy`
+After changing the code: `npm run deploy`. After adding a file to `migrations/`, run `npm run db:remote` first.
+
+Or connect this repo under Workers & Pages in Cloudflare, with build command `npm run build` and deploy command `npx wrangler deploy`. Every push to `main` then goes online by itself. `wrangler.jsonc` already names this project's own database; to use a different Cloudflare account, put `REPLACE_WITH_YOUR_D1_ID` back before `npm run setup`.
 
 **What free covers:** 100,000 page views a day and a 10 ms processing limit per page. In tests a 1,500-medicine shop took about 4 ms and a 6,000-medicine shop about 10 ms, so very large stock lists are the first thing that could need the $5 a month plan.
 
