@@ -1,0 +1,30 @@
+{
+  "name": "medstore-pages",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p client",
+    "db:local": "wrangler d1 migrations apply medstore --local",
+    "db:remote": "wrangler d1 migrations apply medstore --remote",
+    "dev": "npm run build && npm run db:local && wrangler dev",
+    "seed": "node scripts/seed.mjs",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "hono": "^5.0.6",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@e965/xlsx": "^0.20.3",
+    "@fontsource/baloo-2": "^6.0.0",
+    "@fontsource/mukta": "^6.0.0",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}
