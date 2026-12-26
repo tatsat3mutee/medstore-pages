@@ -1,17 +1,29 @@
-// Fills a locally running copy (npm run dev) with two made-up shops, so there is something to click through.
+// Adds two made-up shops, so there is something to click through.
+//   npm run seed                                       a local copy (npm run dev)
+//   npm run seed -- https://your-site.workers.dev      your demo site; asks for the admin password
 import { readFileSync } from 'node:fs'
+import { createInterface } from 'node:readline'
 import { read, utils } from '@e965/xlsx'
 import { build } from 'esbuild'
 
-const at = process.env.SITE ?? 'http://localhost:8787'
-if (!/^http:\/\/(localhost|127\.0\.0\.1):/.test(at)) throw new Error('Sample shops are for a local copy only.')
-const password = readFileSync('.dev.vars', 'utf8').match(/^ADMIN_PASSWORD=(.+)$/m)[1].trim()
+const at = (process.argv[2] ?? 'http://localhost:8787').replace(/\/+$/, '')
+const local = /^http:\/\/(localhost|127\.0\.0\.1):/.test(at)
+if (!local && !at.startsWith('https://')) throw new Error('Use the https:// address of your site.')
+const password = local ? readFileSync('.dev.vars', 'utf8').match(/^ADMIN_PASSWORD=(.+)$/m)[1].trim() : await askHidden(`Admin password for ${at}: `)
 const { outputFiles } = await build({ entryPoints: ['src/domain/stock.ts'], bundle: true, format: 'esm', write: false })
 const { buildItems, detectColumns } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`)
 
+function askHidden(question) {
+  return new Promise((done) => {
+    const ask = createInterface({ input: process.stdin, output: process.stdout, terminal: true })
+    ask.question(question, (answer) => { ask.close(); console.log(); done(answer) })
+    ask._writeToOutput = () => {} // typed letters are not shown
+  })
+}
 let cookie = ''
 const post = async (path, body, headers = {}) => {
   const res = await fetch(at + path, { method: 'POST', body, redirect: 'manual', headers: { Origin: at, Cookie: cookie, ...headers } })
+  if (res.status === 401) throw new Error('That password is wrong.')
   if (res.status >= 400) throw new Error(`${path}: ${res.status}`)
   return res
 }

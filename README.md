@@ -32,18 +32,24 @@ npm run seed                      # in a second terminal: adds two made-up shops
 
 `samples/` has made-up stock files to try. `npm test` runs the tests.
 
-## Put it online (Cloudflare)
+## Put it online, free (Cloudflare)
+
+You need a free Cloudflare account. On your computer, in this folder:
 
 ```bash
-npx wrangler login
-npx wrangler d1 create medstore          # paste the id it prints into wrangler.jsonc
-npm run db:remote
-npx wrangler secret put ADMIN_PASSWORD   # 12 characters or more
-npx wrangler secret put SESSION_SECRET   # 24 or more; try: openssl rand -hex 32
-npm run deploy
+npm install
+npm run setup
 ```
 
-Connect your own domain **before printing any poster**. The QR code holds the domain, so a poster printed with a `workers.dev` address depends on that address for good.
+It opens Cloudflare in your browser to sign in, makes the database, puts the site online at a free `workers.dev` address, and asks you to choose an admin password. If anything stops, fix the message and run it again.
+
+To add two made-up shops to the demo: `npm run seed -- https://your-site.workers.dev`
+
+After changing the code: `npm run deploy`
+
+**What free covers:** 100,000 page views a day and a 10 ms processing limit per page. In tests a 1,500-medicine shop took about 4 ms and a 6,000-medicine shop about 10 ms, so very large stock lists are the first thing that could need the $5 a month plan.
+
+**Before printing real posters,** connect your own domain. The QR code holds the web address, so a poster printed with a `workers.dev` address depends on that address for good.
 
 ## Not built yet
 

@@ -5,9 +5,9 @@
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public" },
   "d1_databases": [
-    // Run `npx wrangler d1 create medstore` and paste the id it prints.
+    // `npm run setup` fills in the id. It is not a secret, so it can be committed.
     { "binding": "DB", "database_name": "medstore", "database_id": "REPLACE_WITH_YOUR_D1_ID", "migrations_dir": "migrations" }
   ],
-  // ADMIN_PASSWORD and SESSION_SECRET are secrets: `npx wrangler secret put ADMIN_PASSWORD`
+  // ADMIN_PASSWORD and SESSION_SECRET are secrets. `npm run setup` asks for them.
   "vars": { "SITE_NAME": "Medical store pages" }
 }

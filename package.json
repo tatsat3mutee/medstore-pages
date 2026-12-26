@@ -10,7 +10,8 @@
     "db:remote": "wrangler d1 migrations apply medstore --remote",
     "dev": "npm run build && npm run db:local && wrangler dev",
     "seed": "node scripts/seed.mjs",
-    "deploy": "npm run build && wrangler deploy"
+    "setup": "node scripts/setup.mjs",
+    "deploy": "npm run build && npm run db:remote && wrangler deploy"
   },
   "dependencies": {
     "hono": "^5.0.6",

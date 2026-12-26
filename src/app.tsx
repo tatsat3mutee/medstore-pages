@@ -24,7 +24,9 @@ export function createApp(clock: () => Date = () => new Date()) {
   const app = new Hono<{ Bindings: Env }>()
   const origin = (c: C) => new URL(c.req.url).origin
   const missing = (c: C) => c.html(<Message title="Page not found" text="Check the address, or scan the QR code at the shop’s counter again." />, 404)
-  const signedIn = (c: C) => sessionValid(getCookie(c, 'session'), c.env.SESSION_SECRET ?? '', clock())
+  // A missing or short secret could be guessed, and then anyone could write their own session cookie
+  const secretOk = (c: C) => (c.env.SESSION_SECRET ?? '').length >= 24
+  const signedIn = async (c: C) => secretOk(c) && sessionValid(getCookie(c, 'session'), c.env.SESSION_SECRET, clock())
 
   app.use(secureHeaders({
     contentSecurityPolicy: { defaultSrc: ["'self'"], imgSrc: ["'self'", 'blob:', 'data:'], objectSrc: ["'none'"], baseUri: ["'none'"], frameAncestors: ["'none'"], formAction: ["'self'"] },
@@ -42,7 +44,7 @@ export function createApp(clock: () => Date = () => new Date()) {
   // ---------- sign-in ----------
   app.get('/admin/login', (c) => c.html(<LoginPage />))
   app.post('/admin/login', async (c) => {
-    if ((c.env.ADMIN_PASSWORD ?? '').length < 12 || (c.env.SESSION_SECRET ?? '').length < 24)
+    if ((c.env.ADMIN_PASSWORD ?? '').length < 12 || !secretOk(c))
       return c.html(<LoginPage error="Set ADMIN_PASSWORD (12 characters or more) and SESSION_SECRET (24 or more) first. See the README." />, 500)
     const ip = c.req.header('CF-Connecting-IP') ?? 'local'
     if ((await db.failedLogins(c.env.DB, ip, clock())) >= MAX_FAILED_LOGINS) return c.html(<LoginPage error="Too many wrong passwords. Try again in 15 minutes." />, 429)

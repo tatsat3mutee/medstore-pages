@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { ORIGIN, PASSWORD, setup } from './helpers'
 
@@ -37,6 +38,15 @@ describe('admin sign-in', () => {
   test('refuses to run with a short admin password', async () => {
     t.env.ADMIN_PASSWORD = 'short'
     expect((await t.form('/admin/login', { password: 'short' }, 'public')).status).toBe(500)
+  })
+  test('nobody can get in with a home-made cookie when the secret is missing or short', async () => {
+    for (const secret of ['', 'short']) {
+      t.env.SESSION_SECRET = secret
+      const until = String(t.clock.now.getTime() + 60_000)
+      const mac = createHmac('sha256', secret).update(until).digest('hex')
+      const res = await t.req('/admin', { headers: { Cookie: `session=${until}.${mac}` } })
+      expect(res.headers.get('Location')).toBe('/admin/login')
+    }
   })
   test('refuses a form sent from another website', async () => {
     await t.login()
